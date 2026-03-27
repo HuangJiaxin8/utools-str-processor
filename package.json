@@ -1,0 +1,9 @@
+{
+  "name": "utools-str-processor",
+  "version": "1.0.0",
+  "description": "uTools 字符串处理工具插件",
+  "scripts": {
+    "dev": "utools dev",
+    "build": "utools build"
+  }
+}

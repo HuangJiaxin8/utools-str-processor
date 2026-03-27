@@ -1,0 +1,72 @@
+{
+  "name": "字符串处理工具",
+  "version": "1.0.0",
+  "description": "多功能的字符串文本处理工具集",
+  "author": "developer",
+  "homepage": "",
+  "logo": "logo.png",
+  "main": "index.html",
+  "preload": "preload.js",
+  "pluginSetting": {
+    "single": true
+  },
+  "features": [
+    {
+      "code": "string-processor",
+      "explain": "字符串处理工具集",
+      "cmds": [
+        "字符串处理",
+        "string processor",
+        "文本处理"
+      ]
+    },
+    {
+      "code": "remove-empty",
+      "explain": "去除空行",
+      "cmds": [
+        "去除空行",
+        { "type": "over", "label": "去除空行" }
+      ]
+    },
+    {
+      "code": "text-add-quotes",
+      "explain": "批量加引号",
+      "cmds": [
+        "批量加引号",
+        { "type": "over", "label": "批量加引号" }
+      ]
+    },
+    {
+      "code": "text-diff",
+      "explain": "文本差集",
+      "cmds": [
+        "文本差集",
+        { "type": "over", "label": "文本差集" }
+      ]
+    },
+    {
+      "code": "text-intersect",
+      "explain": "文本交集",
+      "cmds": [
+        "文本交集",
+        { "type": "over", "label": "文本交集" }
+      ]
+    },
+    {
+      "code": "line-to-space",
+      "explain": "行转空格",
+      "cmds": [
+        "行转空格",
+        { "type": "over", "label": "行转空格" }
+      ]
+    },
+    {
+      "code": "deduplicate",
+      "explain": "字符串去重",
+      "cmds": [
+        "字符串去重",
+        { "type": "over", "label": "字符串去重" }
+      ]
+    }
+  ]
+}

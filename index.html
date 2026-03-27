@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字符串处理工具</title>
+  <style>
+    /* ===== 全局重置与基础样式 ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    /* ===== 通知提示 ===== */
+    #notification {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: #28a745;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    #notification.show {
+      opacity: 1;
+    }
+
+    /* ===== 主容器 ===== */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .container h1 {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 16px;
+    }
+
+    /* ===== Tab 栏 ===== */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: calc(50% - 4px);
+      padding: 8px 4px;
+      border: none;
+      background: transparent;
+      color: #555;
+      font-size: 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: #e9ecef;
+      color: #333;
+    }
+
+    .tab-btn.active {
+      background: #007bff;
+      color: #fff;
+    }
+
+    /* ===== Tab 内容区 ===== */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* ===== 表单元素 ===== */
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 10px;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-family: Consolas, Monaco, 'Courier New', monospace;
+      font-size: 13px;
+      background: #fafafa;
+      color: #333;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #007bff;
+    }
+
+    textarea[readonly] {
+      background: #f8fff8;
+      border-color: #28a745;
+      cursor: default;
+    }
+
+    /* ===== 按钮组 ===== */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #007bff;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0056b3;
+    }
+
+    .btn-copy {
+      background: #28a745;
+      color: #fff;
+    }
+
+    .btn-copy:hover {
+      background: #1e7e34;
+    }
+
+    .btn-clear {
+      background: #6c757d;
+      color: #fff;
+    }
+
+    .btn-clear:hover {
+      background: #545b62;
+    }
+
+    /* ===== 结果区域 ===== */
+    .result-area {
+      margin-top: 12px;
+    }
+
+    .result-area textarea {
+      min-height: 80px;
+    }
+
+    .result-label {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    /* ===== 选项区域 ===== */
+    .options {
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .options label {
+      font-size: 14px;
+      color: #555;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .options select {
+      padding: 6px 10px;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #333;
+      background: #fff;
+    }
+
+    .options select:focus {
+      outline: none;
+      border-color: #007bff;
+    }
+
+    /* ===== 双列布局 ===== */
+    .dual-input {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dual-input .input-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dual-input .input-col label {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    /* ===== 标签间距 ===== */
+    .field-label {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    /* ===== 响应式：窄屏 Tab 纵向排列 ===== */
+    @media (max-width: 480px) {
+      .tab-bar {
+        flex-direction: column;
+      }
+
+      .tab-btn {
+        min-width: 100%;
+      }
+
+      .dual-input {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 通知提示 -->
+  <div id="notification">已复制到剪贴板</div>
+
+  <div class="container">
+    <h1>字符串处理工具</h1>
+
+    <!-- Tab 栏 -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab(0)">去除空行</button>
+      <button class="tab-btn" onclick="switchTab(1)">批量加引号</button>
+      <button class="tab-btn" onclick="switchTab(2)">键值拼接</button>
+      <button class="tab-btn" onclick="switchTab(3)">按Key排序</button>
+      <button class="tab-btn" onclick="switchTab(4)">字符串去重</button>
+      <button class="tab-btn" onclick="switchTab(5)">文本差集</button>
+      <button class="tab-btn" onclick="switchTab(6)">文本交集</button>
+      <button class="tab-btn" onclick="switchTab(7)">行转空格</button>
+    </div>
+
+    <!-- ===== Tab 0：去除空行 ===== -->
+    <div class="tab-content active" id="tab-0">
+      <div class="field-group">
+        <div class="field-label">输入文本（多行）</div>
+        <textarea id="input-empty" placeholder="请输入多行文本，将过滤掉所有空行..."></textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="removeEmptyLines()">去除空行</button>
+        <button class="btn btn-clear" onclick="clearAll('input-empty', 'result-empty')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-empty" style="display:none;">
+        <div class="result-label">处理结果</div>
+        <textarea id="result-empty" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-empty')">复制结果</button>
+      </div>
+    </div>
+
+    <!-- ===== Tab 1：批量加引号 ===== -->
+    <div class="tab-content" id="tab-1">
+      <div class="field-group">
+        <div class="field-label">输入文本</div>
+        <textarea id="input-quotes" placeholder="输入文本，自动识别多行/逗号/空格拆分..."></textarea>
+      </div>
+      <div class="options">
+        <label><input type="radio" name="quote-type" value="single" checked> 单引号</label>
+        <label><input type="radio" name="quote-type" value="double"> 双引号</label>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="batchAddQuotes()">批量加引号</button>
+        <button class="btn btn-clear" onclick="clearAll('input-quotes', 'result-quotes')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-quotes" style="display:none;">
+        <div class="result-label">处理结果</div>
+        <textarea id="result-quotes" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-quotes')">复制结果</button>
+      </div>
+    </div>
+
+    <!-- ===== Tab 2：键值拼接 ===== -->
+    <div class="tab-content" id="tab-2">
+      <div class="dual-input">
+        <div class="input-col">
+          <label>Key 列表（每行一个）</label>
+          <textarea id="input-kv-key" placeholder="请输入 Key 列表&#10;每行一个 Key..."></textarea>
+        </div>
+        <div class="input-col">
+          <label>Value 列表（每行一个）</label>
+          <textarea id="input-kv-value" placeholder="请输入 Value 列表&#10;每行一个 Value..."></textarea>
+        </div>
+      </div>
+      <div class="options">
+        <label>分隔符：</label>
+        <select id="kv-separator">
+          <option value=": ">冒号（: ）</option>
+          <option value=" ">空格</option>
+          <option value="&#9;">Tab</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="joinKeyValue()">拼接</button>
+        <button class="btn btn-clear" onclick="clearAll2('input-kv-key', 'input-kv-value', 'result-kv')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-kv" style="display:none;">
+        <div class="result-label">处理结果</div>
+        <textarea id="result-kv" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-kv')">复制结果</button>
+      </div>
+    </div>
+
+    <!-- ===== Tab 3：按Key排序 ===== -->
+    <div class="tab-content" id="tab-3">
+      <div class="dual-input">
+        <div class="input-col">
+          <label>排序 Key 列表（每行一个）</label>
+          <textarea id="input-sort-key" placeholder="请输入排序 Key 列表&#10;每行一个 Key..."></textarea>
+        </div>
+        <div class="input-col">
+          <label>键值对文本（格式 Key:Value）</label>
+          <textarea id="input-sort-data" placeholder="请输入键值对&#10;格式：Key:Value&#10;例如：&#10;name:张三&#10;age:25"></textarea>
+        </div>
+      </div>
+      <div class="options">
+        <label>输出分隔符：</label>
+        <select id="sort-separator">
+          <option value=": ">冒号（: ）</option>
+          <option value=" ">空格</option>
+          <option value="&#9;">Tab</option>
+          <option value=", ">逗号（, ）</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="sortByKey()">排序</button>
+        <button class="btn btn-clear" onclick="clearAll2('input-sort-key', 'input-sort-data', 'result-sort')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-sort" style="display:none;">
+        <div class="result-label">处理结果</div>
+        <textarea id="result-sort" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-sort')">复制结果</button>
+      </div>
+    </div>
+
+    <!-- ===== Tab 4：字符串去重 ===== -->
+    <div class="tab-content" id="tab-4">
+      <div class="field-group">
+        <div class="field-label">输入文本</div>
+        <textarea id="input-dedup" placeholder="请输入需要去重的文本..."></textarea>
+      </div>
+      <div class="options">
+        <label>拆分规则：</label>
+        <label><input type="radio" name="dedup-split" value="line" checked> 按行</label>
+        <label><input type="radio" name="dedup-split" value="space"> 按空格</label>
+        <label><input type="radio" name="dedup-split" value="comma"> 按逗号</label>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="deduplicateStrings()">去重</button>
+        <button class="btn btn-clear" onclick="clearAll('input-dedup', 'result-dedup')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-dedup" style="display:none;">
+        <div class="result-label">处理结果</div>
+        <textarea id="result-dedup" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-dedup')">复制结果</button>
+      </div>
+    </div>
+
+    <!-- ===== Tab 5：文本差集 ===== -->
+    <div class="tab-content" id="tab-5">
+      <div class="dual-input">
+        <div class="input-col">
+          <label>文本1（基准文本，每行一个）</label>
+          <textarea id="input-diff-1" placeholder="请输入文本1..."></textarea>
+        </div>
+        <div class="input-col">
+          <label>文本2（每行一个）</label>
+          <textarea id="input-diff-2" placeholder="请输入文本2..."></textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="textDiff()">计算差集（文本1 - 文本2）</button>
+        <button class="btn btn-clear" onclick="clearAll2('input-diff-1', 'input-diff-2', 'result-diff')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-diff" style="display:none;">
+        <div class="result-label">差集结果（文本1中有而文本2中没有的）</div>
+        <textarea id="result-diff" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-diff')">复制结果</button>
+      </div>
+    </div>
+
+    <!-- ===== Tab 6：文本交集 ===== -->
+    <div class="tab-content" id="tab-6">
+      <div class="dual-input">
+        <div class="input-col">
+          <label>文本1（每行一个）</label>
+          <textarea id="input-intersect-1" placeholder="请输入文本1..."></textarea>
+        </div>
+        <div class="input-col">
+          <label>文本2（每行一个）</label>
+          <textarea id="input-intersect-2" placeholder="请输入文本2..."></textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="textIntersect()">计算交集</button>
+        <button class="btn btn-clear" onclick="clearAll2('input-intersect-1', 'input-intersect-2', 'result-intersect')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-intersect" style="display:none;">
+        <div class="result-label">交集结果（两者都有的，保持文本1顺序）</div>
+        <textarea id="result-intersect" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-intersect')">复制结果</button>
+      </div>
+    </div>
+
+    <!-- ===== Tab 7：行转空格 ===== -->
+    <div class="tab-content" id="tab-7">
+      <div class="field-group">
+        <div class="field-label">输入多行文本</div>
+        <textarea id="input-line-space" placeholder="请输入多行文本，将用空格连接为一行..."></textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="lineToSpace()">行转空格</button>
+        <button class="btn btn-clear" onclick="clearAll('input-line-space', 'result-line-space')">清空</button>
+      </div>
+      <div class="result-area" id="result-area-line-space" style="display:none;">
+        <div class="result-label">处理结果</div>
+        <textarea id="result-line-space" readonly></textarea>
+        <button class="btn btn-copy" style="margin-top:8px;" onclick="copyResult('result-line-space')">复制结果</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ===== Tab 切换 =====
+    function switchTab(index) {
+      // 切换按钮激活态
+      var btns = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('active');
+      }
+      btns[index].classList.add('active');
+      // 切换内容区显示
+      var tabs = document.querySelectorAll('.tab-content');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove('active');
+      }
+      document.getElementById('tab-' + index).classList.add('active');
+    }
+    // 暴露到 window，供 preload.js 跨脚本调用
+    window.switchTab = switchTab;
+
+    // ===== 通用工具函数 =====
+
+    /** 显示结果区域并填入内容 */
+    function showResult(resultId, value) {
+      var textarea = document.getElementById(resultId);
+      var area = document.getElementById(resultId.replace('result-', 'result-area-'));
+      textarea.value = value;
+      area.style.display = 'block';
+    }
+
+    /** 清空单个输入和结果 */
+    function clearAll(inputId, resultId) {
+      document.getElementById(inputId).value = '';
+      document.getElementById(resultId).value = '';
+      document.getElementById(resultId.replace('result-', 'result-area-')).style.display = 'none';
+    }
+
+    /** 清空双输入和结果 */
+    function clearAll2(inputId1, inputId2, resultId) {
+      document.getElementById(inputId1).value = '';
+      document.getElementById(inputId2).value = '';
+      document.getElementById(resultId).value = '';
+      document.getElementById(resultId.replace('result-', 'result-area-')).style.display = 'none';
+    }
+
+    /** 显示通知提示 */
+    function showNotification(msg) {
+      var el = document.getElementById('notification');
+      el.textContent = msg || '已复制到剪贴板';
+      el.classList.add('show');
+      setTimeout(function () {
+        el.classList.remove('show');
+      }, 2000);
+    }
+
+    /** 复制结果到剪贴板（三级降级） */
+    function copyResult(resultId) {
+      var textarea = document.getElementById(resultId);
+      var text = textarea.value;
+      if (!text) return;
+      // 优先使用 navigator.clipboard
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showNotification('已复制到剪贴板');
+        }).catch(function () {
+          fallbackCopy(text);
+        });
+        return;
+      }
+      fallbackCopy(text);
+    }
+
+    /** 降级复制方案 */
+    function fallbackCopy(text) {
+      // 尝试 utools.copyText
+      if (window.utools && utools.copyText) {
+        utools.copyText(text);
+        showNotification('已复制到剪贴板');
+        return;
+      }
+      // 最后降级为 execCommand
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showNotification('已复制到剪贴板');
+      } catch (e) {
+        showNotification('复制失败，请手动复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ===== Tab 0：去除空行 =====
+    function removeEmptyLines() {
+      var input = document.getElementById('input-empty').value;
+      var lines = input.split('\n');
+      var result = lines.filter(function (line) {
+        return line.trim() !== '';
+      }).join('\n');
+      showResult('result-empty', result);
+    }
+
+    // ===== Tab 1：批量加引号 =====
+    function batchAddQuotes() {
+      var input = document.getElementById('input-quotes').value;
+      if (!input.trim()) return;
+      // 自动识别格式：含换行按行拆；含逗号按逗号拆；否则按空白拆
+      var items;
+      if (input.indexOf('\n') !== -1) {
+        items = input.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      } else if (input.indexOf(',') !== -1) {
+        items = input.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      } else {
+        items = input.split(/\s+/).filter(function (s) { return s !== ''; });
+      }
+      // 读取引号类型
+      var quoteType = document.querySelector('input[name="quote-type"]:checked').value;
+      var quote = quoteType === 'single' ? "'" : '"';
+      var result = items.map(function (item) {
+        return quote + item + quote;
+      }).join(', ');
+      showResult('result-quotes', result);
+    }
+
+    // ===== Tab 2：键值拼接 =====
+    function joinKeyValue() {
+      var keyText = document.getElementById('input-kv-key').value;
+      var valueText = document.getElementById('input-kv-value').value;
+      var separator = document.getElementById('kv-separator').value;
+      var keys = keyText.split('\n').map(function (s) { return s.trim(); });
+      var values = valueText.split('\n').map(function (s) { return s.trim(); });
+      var maxLen = Math.max(keys.length, values.length);
+      var result = [];
+      for (var i = 0; i < maxLen; i++) {
+        var key = i < keys.length && keys[i] !== '' ? keys[i] : '无匹配键';
+        var value = i < values.length && values[i] !== '' ? values[i] : '无匹配值';
+        result.push(key + separator + value);
+      }
+      showResult('result-kv', result.join('\n'));
+    }
+
+    // ===== Tab 3：按Key排序 =====
+    function sortByKey() {
+      var keyText = document.getElementById('input-sort-key').value;
+      var dataText = document.getElementById('input-sort-data').value;
+      var separator = document.getElementById('sort-separator').value;
+      var sortKeys = keyText.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      // 解析键值对为 Map
+      var dataLines = dataText.split('\n');
+      var dataMap = {};
+      for (var i = 0; i < dataLines.length; i++) {
+        var line = dataLines[i].trim();
+        if (!line) continue;
+        // 按第一个冒号拆分
+        var idx = line.indexOf(':');
+        if (idx !== -1) {
+          var k = line.substring(0, idx).trim();
+          var v = line.substring(idx + 1).trim();
+          dataMap[k] = v;
+        }
+      }
+      // 按 sortKeys 顺序输出
+      var result = [];
+      var matchedKeys = {};
+      for (var i = 0; i < sortKeys.length; i++) {
+        var key = sortKeys[i];
+        if (key in dataMap) {
+          result.push(key + separator + dataMap[key]);
+          matchedKeys[key] = true;
+        } else {
+          result.push(key + separator + '无匹配值');
+        }
+      }
+      // 附上未匹配的 Key
+      var unmatched = [];
+      for (var k in dataMap) {
+        if (!matchedKeys[k]) {
+          unmatched.push('【未匹配】' + k + separator + dataMap[k]);
+        }
+      }
+      if (unmatched.length > 0) {
+        result.push('');
+        result.push('--- 以下为未匹配的 Key ---');
+        result = result.concat(unmatched);
+      }
+      showResult('result-sort', result.join('\n'));
+    }
+
+    // ===== Tab 4：字符串去重 =====
+    function deduplicateStrings() {
+      var input = document.getElementById('input-dedup').value;
+      if (!input.trim()) return;
+      var splitType = document.querySelector('input[name="dedup-split"]:checked').value;
+      var separator;
+      var items;
+      if (splitType === 'line') {
+        separator = '\n';
+        items = input.split('\n');
+      } else if (splitType === 'space') {
+        separator = ' ';
+        items = input.split(/\s+/);
+      } else {
+        separator = ',';
+        items = input.split(',');
+      }
+      // 保序去重
+      var seen = {};
+      var unique = [];
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i].trim();
+        if (item === '') continue;
+        if (!seen[item]) {
+          seen[item] = true;
+          unique.push(item);
+        }
+      }
+      showResult('result-dedup', unique.join(separator));
+    }
+
+    // ===== Tab 5：文本差集 =====
+    function textDiff() {
+      var text1 = document.getElementById('input-diff-1').value;
+      var text2 = document.getElementById('input-diff-2').value;
+      var lines1 = text1.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      var lines2 = text2.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      // 文本2 存入 Set
+      var set2 = {};
+      for (var i = 0; i < lines2.length; i++) {
+        set2[lines2[i]] = true;
+      }
+      // 文本1 中有而文本2 中没有的
+      var diff = [];
+      for (var i = 0; i < lines1.length; i++) {
+        if (!set2[lines1[i]]) {
+          diff.push(lines1[i]);
+        }
+      }
+      showResult('result-diff', diff.join('\n'));
+    }
+
+    // ===== Tab 6：文本交集 =====
+    function textIntersect() {
+      var text1 = document.getElementById('input-intersect-1').value;
+      var text2 = document.getElementById('input-intersect-2').value;
+      var lines1 = text1.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      var lines2 = text2.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      // 文本2 存入 Set
+      var set2 = {};
+      for (var i = 0; i < lines2.length; i++) {
+        set2[lines2[i]] = true;
+      }
+      // 遍历文本1，保留在 Set 中出现的行，保序去重
+      var seen = {};
+      var intersect = [];
+      for (var i = 0; i < lines1.length; i++) {
+        var line = lines1[i];
+        if (set2[line] && !seen[line]) {
+          seen[line] = true;
+          intersect.push(line);
+        }
+      }
+      showResult('result-intersect', intersect.join('\n'));
+    }
+
+    // ===== Tab 7：行转空格 =====
+    function lineToSpace() {
+      var input = document.getElementById('input-line-space').value;
+      var result = input.split('\n')
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) { return s !== ''; })
+        .join(' ');
+      showResult('result-line-space', result);
+    }
+  </script>
+
+</body>
+</html>
